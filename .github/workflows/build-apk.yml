@@ -56,6 +56,23 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Disable Firebase Google Services
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for p in Path("source").rglob("build.gradle*"):
+              content = p.read_text()
+              lines = content.splitlines()
+              filtered = [
+                  line for line in lines
+                  if "com.google.gms.google-services" not in line
+                  and "google-services" not in line
+              ]
+              p.write_text("\n".join(filtered) + "\n")
+              print("Checked:", p)
+          PY
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
